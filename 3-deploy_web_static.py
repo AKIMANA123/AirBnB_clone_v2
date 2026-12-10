@@ -9,8 +9,7 @@ deploy_mod = import_module("2-do_deploy_web_static")
 do_pack = pack_mod.do_pack
 do_deploy = deploy_mod.do_deploy
 
-env.hosts = ["<IP_WEB_01>", "<IP_WEB_02>"]
-env.user = "ubuntu"
+env.hosts = ["127.0.0.1"]
 
 
 def deploy():

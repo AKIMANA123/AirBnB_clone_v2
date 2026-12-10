@@ -3,8 +3,7 @@
 import os
 from fabric.api import env, put, run
 
-env.hosts = ["<IP_WEB_01>", "<IP_WEB_02>"]
-env.user = "ubuntu"
+env.hosts = ["127.0.0.1"]
 
 
 def do_deploy(archive_path):
@@ -17,17 +16,18 @@ def do_deploy(archive_path):
         name_no_ext = os.path.splitext(filename)[0]
         release_dir = "/data/web_static/releases/{}".format(name_no_ext)
         tmp_archive = "/tmp/{}".format(filename)
+        nested_dir = "{}/web_static".format(release_dir)
 
         put(archive_path, tmp_archive)
+        run("rm -rf {}".format(release_dir))
         run("mkdir -p {}".format(release_dir))
         run("tar -xzf {} -C {}".format(tmp_archive, release_dir))
         run("rm -f {}".format(tmp_archive))
 
-        nested_dir = "{}/web_static".format(release_dir)
         run(
-            "if [ -d '{0}' ]; then mv {0}/* {1}/ && rm -rf {0}; fi".format(
-                nested_dir, release_dir
-            )
+            "if [ -d '{0}' ]; then "
+            "cp -r {0}/. {1}/ && rm -rf {0}; "
+            "fi".format(nested_dir, release_dir)
         )
 
         run("rm -rf /data/web_static/current")
