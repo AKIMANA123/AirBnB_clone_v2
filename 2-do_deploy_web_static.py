@@ -30,8 +30,7 @@ def do_deploy(archive_path):
             "fi".format(nested_dir, release_dir)
         )
 
-        run("chmod -R a+rX {}".format(release_dir))
-        run("chmod 755 /data /data/web_static /data/web_static/releases")
+        run("chmod -R a+rX /data/web_static")
         run("rm -rf /data/web_static/current")
         run("ln -s {} /data/web_static/current".format(release_dir))
         print("New version deployed!")
