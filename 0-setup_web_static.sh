@@ -28,11 +28,33 @@ if [ ! -f "$NGINX_CONF" ]; then
 fi
 
 if ! grep -q "location /hbnb_static/" "$NGINX_CONF"; then
-    sed -i '/server_name _;/a \
-\
-    location /hbnb_static/ {\
-        alias /data/web_static/current/;\
-    }' "$NGINX_CONF"
+    python3 -c '
+import sys
+
+path = sys.argv[1]
+with open(path, "r") as f:
+    content = f.read()
+
+block = """\tlocation /hbnb_static/ {
+\t\talias /data/web_static/current/;
+\t}
+"""
+
+idx = content.find("server {")
+if idx != -1:
+    depth = 0
+    for i in range(idx, len(content)):
+        if content[i] == "{":
+            depth += 1
+        elif content[i] == "}":
+            depth -= 1
+            if depth == 0:
+                content = content[:i] + "\n" + block + content[i:]
+                break
+
+with open(path, "w") as f:
+    f.write(content)
+' "$NGINX_CONF"
 fi
 
 nginx -t && (service nginx restart || systemctl restart nginx)
