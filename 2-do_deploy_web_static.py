@@ -26,7 +26,8 @@ def do_deploy(archive_path):
 
         run(
             "if [ -d '{0}' ]; then "
-            "cp -r {0}/. {1}/ && rm -rf {0}; "
+            "find '{0}' -mindepth 1 -maxdepth 1 -exec mv -t '{1}/' {{}} + && "
+            "rmdir '{0}'; "
             "fi".format(nested_dir, release_dir)
         )
 
